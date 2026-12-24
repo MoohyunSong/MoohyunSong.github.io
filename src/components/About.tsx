@@ -1,4 +1,4 @@
-import { CONTACTS, NEWS, NEWS_LIMIT, RESEARCH_TOPICS } from "@/data/site"
+import { CONTACTS, NEWS, NEWS_LIMIT } from "@/data/site"
 
 function MailIcon() {
   return (
@@ -143,14 +143,10 @@ export function About() {
           My research interests include{" "}
           <strong className="font-semibold text-foreground">Distributed Systems</strong>,{" "}
           <strong className="font-semibold text-foreground">Cloud Computing</strong>, and{" "}
-          <strong className="font-semibold text-foreground">AI Platform</strong>, with a
-          focus on:
+          <strong className="font-semibold text-foreground">AI Platform</strong>.
+          Recently, I have been working on infrastructure for AI agents across the
+          edge-cloud continuum.
         </p>
-        <ul className="mt-2 list-disc space-y-0.5 pl-5 marker:text-muted-foreground">
-          {RESEARCH_TOPICS.map((topic) => (
-            <li key={topic}>{topic}</li>
-          ))}
-        </ul>
       </div>
       <div className="mt-9 flex flex-wrap gap-[22px]">
         <a href={`mailto:${CONTACTS.email}`} className={contactLinkClass}>

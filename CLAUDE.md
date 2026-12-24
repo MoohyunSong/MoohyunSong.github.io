@@ -77,7 +77,8 @@ Periodic check (monthly, or when asked to "update the site"):
    papers, preprints that were accepted, new DOI or publisher links, new arXiv ids.
 2. Ask the owner about awards, grants, patents, talks, internships and teaching. LinkedIn
    blocks automated access, so use the PDF export the owner provides.
-3. Check that `RESEARCH_TOPICS` still matches recent papers.
+3. Check that the "Recently, I have been working on" sentence in `About.tsx` still fits.
+   Keep it to one short sentence about the owner's own main topic, not co-authored work.
 4. Never add work under review or unpublished patents without the owner's approval.
 5. `npm run check:pubs`, `npm run build`, look at the page, then push (push = deploy).
 

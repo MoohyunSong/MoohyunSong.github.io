@@ -17,14 +17,6 @@ export const CONTACTS = {
   linkedin: "https://www.linkedin.com/in/moohyun-song-68b39a185/",
 }
 
-/** Shown as a list under the research interests in About. */
-export const RESEARCH_TOPICS = [
-  "Tool execution for AI agents across the edge-cloud continuum",
-  "Cost-efficient LLM serving on heterogeneous spot GPU clusters",
-  "Availability and reliability of cloud spot instances",
-  "WebAssembly and serverless runtimes",
-]
-
 export interface NewsItem {
   date: string
   text: string
