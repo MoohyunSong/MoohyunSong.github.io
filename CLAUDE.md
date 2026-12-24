@@ -54,7 +54,8 @@ on save).
   - `Top Conference (KIISE)` / `Major Conference (KIISE)`: 최우수(S) / 우수(A) in the KIISE
     우수학술대회 list (2024 edition used so far). Regular papers only, not posters or
     workshops held with the conference.
-  - `Acceptance rate 25%`: from the acceptance letter or the proceedings.
+  - `Acceptance rate 25%`: full papers accepted / all submissions, from the acceptance letter
+    or the proceedings front matter (CCGrid 2026: 62/247, CLOUD 2026: 37/159).
 - Link buttons: PAPER resolves `html` > `url` > `doi` (none → no PAPER button); an
   `arxiv` field adds an independent ARXIV button. An accepted paper with both a
   publisher link and an arXiv id shows both buttons side by side. Give the arXiv id
