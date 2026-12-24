@@ -32,11 +32,10 @@ for (const e of excluded) {
 
 assert.equal(entries.length, pubs.length, "every bib entry should become a publication")
 
-// Counts derived from the current file; preprints and magazine articles are
-// visible but not counted.
-const published = pubs.filter((p) => p.scope !== "preprint" && p.scope !== "magazine")
+// Counts derived from the current file; preprints are visible but not counted.
+const published = pubs.filter((p) => p.scope !== "preprint")
 assert.equal(counts.total, published.length)
-assert.equal(counts.preprints + counts.magazines, pubs.length - published.length)
+assert.equal(counts.preprints, pubs.length - published.length)
 assert.equal(
   counts.summary,
   [
@@ -163,30 +162,30 @@ assert.equal(
 // Owner name is attached as the emphasis target; Song is unstarred where applicable.
 assert.equal(cvOf("kang2025hybridserve").highlight, "M. Song")
 assert.ok(cvOf("cheon2025multinode").sub.includes("M. Song,"))
-assert.ok(cvOf("song2023kubevc").sub.endsWith("vol. 18, no. 6, pp. 293–301"))
+assert.ok(cvOf("song2023kubevc").sub.endsWith("vol. 18, no. 6, pp. 293–301 · KCI"))
 // CV citations carry no author markers at all.
 assert.ok(cv.items.every((item) => !/[*†]/.test(item.sub)))
 // Notes like "To appear" stay out of CV citations.
-assert.ok(cvOf("kim2026ddd").sub.endsWith("· CLOUD 2026"))
+assert.ok(cvOf("kim2026ddd").sub.endsWith("· CLOUD 2026 · Major Conference (KIISE)"))
 assert.ok(cvOf("song2026edgeagent").sub.includes("J. G. Son"))
 assert.ok(cvOf("song2025callisto").sub.endsWith("KCC '25, pp. 617–619"))
 assert.ok(cvOf("song2025costnorm").sub.includes("Annual Conference of KIPS"))
 assert.ok(cvOf("hwang2023spot").sub.endsWith("(Poster)"))
-assert.ok(
-  cvOf("jeong2026shuntserve").sub.endsWith("Future Generation Computer Systems (FGCS)"),
-)
 
 // Preprints appear on the site but stay out of the CV list.
-assert.equal(cv.items.length, counts.total + counts.magazines)
+assert.equal(cv.items.length, counts.total)
 assert.ok(!cv.items.some((item) => item.title === spotvista.title))
 
-// Magazine articles: own last section, labeled in the CV line.
-const magazine = byKey("song2026agentinfra")
-assert.equal(magazine.kind, "magazine")
-assert.equal(sections.at(-1)!.heading, "Magazine Article")
+// `rank={...}`: badges on the site, appended after the venue in the CV line.
+assert.deepEqual(byKey("song2026edgeagent").ranks, [
+  "Major Conference (KIISE)",
+  "Acceptance rate 25%",
+])
+assert.equal(byKey("cheon2025multinode").ranks, undefined)
+assert.ok(cvOf("jeong2026shuntserve").sub.endsWith("(FGCS) · SCIE Q1"))
 assert.equal(
   cvOf("song2026agentinfra").sub,
-  "M. Song and K. Lee · Communications of the Korean Institute of Information Scientists and Engineers (정보과학회지), vol. 44, no. 9, pp. 8–14 (Magazine Article)",
+  "M. Song and K. Lee · Communications of the Korean Institute of Information Scientists and Engineers (정보과학회지), vol. 44, no. 9, pp. 8–14",
 )
 
 // Copyable BibTeX: re-parses to the same entry, without markers or site-only fields.
@@ -195,12 +194,12 @@ for (const pub of pubs) {
   assert.equal(rest.length, 0, pub.key)
   assert.equal(parsed.key, pub.key)
   assert.ok(!/[*†]/.test(pub.bibtex), `author marker left in BibTeX of ${pub.key}`)
-  for (const field of ["keywords", "selected", "category", "award", "bibtex_show", "abstract"]) {
+  for (const field of ["keywords", "selected", "category", "rank", "award", "bibtex_show", "abstract"]) {
     assert.equal(parsed.fields[field], undefined, `${field} left in BibTeX of ${pub.key}`)
   }
 }
 
 console.log(
-  `OK: ${counts.total} publications (${counts.summary}) + ${counts.preprints} preprint${counts.preprints === 1 ? "" : "s"} + ${counts.magazines} magazine article${counts.magazines === 1 ? "" : "s"}`,
+  `OK: ${counts.total} publications (${counts.summary}) + ${counts.preprints} preprint${counts.preprints === 1 ? "" : "s"}`,
 )
 console.log(`Sections: ${sections.map((s) => `${s.heading} [${s.years.flatMap((y) => y.items).length}]`).join(", ")}`)

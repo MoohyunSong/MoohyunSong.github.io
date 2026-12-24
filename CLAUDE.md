@@ -29,8 +29,6 @@ on save).
   `keywords={preprint}` + `arxiv={2606.18600}` for preprints (rendered in a "Preprint"
   section first, linked to arXiv, and NOT counted in the publications total nor listed
   in the CV publication list; move to `@inproceedings`/`@article` on acceptance).
-  `@article` + `keywords={magazine}` for magazine articles that are not peer-reviewed
-  (own last section, NOT counted in the total; listed in the CV with "(Magazine Article)").
 - Citation key convention: `{lastname}{year}{shortname}`, e.g. `song2026mcptool`.
 - `keywords={international}` or `keywords={domestic}` is REQUIRED — it decides the
   section (type × scope, e.g. `@inproceedings` + `international` → "International
@@ -49,6 +47,14 @@ on save).
   Mark only the exceptions with `category={Poster}` or `category={Short Paper}`
   (comma-separate if both apply). Each value renders as a gray badge and the set is
   appended to the CV citation line, e.g. "(Poster)".
+- Venue standing: `rank={...}` (comma-separated) renders as badges and is appended to the CV
+  citation line. Use only verified values, and leave the field out otherwise:
+  - `SCIE Q1`: quartile from JCR, not Scimago. `KCI`: the article page on kci.go.kr says
+    "KCI 등재".
+  - `Top Conference (KIISE)` / `Major Conference (KIISE)`: 최우수(S) / 우수(A) in the KIISE
+    우수학술대회 list (2024 edition used so far). Regular papers only, not posters or
+    workshops held with the conference.
+  - `Acceptance rate 25%`: from the acceptance letter or the proceedings.
 - Link buttons: PAPER resolves `html` > `url` > `doi` (none → no PAPER button); an
   `arxiv` field adds an independent ARXIV button. An accepted paper with both a
   publisher link and an arXiv id shows both buttons side by side. Give the arXiv id

@@ -8,6 +8,7 @@
   abstract={As large language model (LLM) services become widely adopted, the cost of GPU resources for serving these models in cloud environments has emerged as a critical concern. Spot instances offer up to 90% cost savings over on-demand instances, but their frequent interruptions and limited availability pose significant challenges for continuous LLM serving. GPU spot instances, in particular, exhibit lower and more volatile availability than CPU-based instances, making homogeneous clusters that depend on a single GPU type vulnerable to correlated failures. Heterogeneous clusters spanning multiple GPU types can address this by leveraging complementary availability patterns across diverse spot pools, yet existing LLM serving systems are designed for homogeneous environments and suffer from load imbalance when deployed on heterogeneous GPUs. This paper presents ShuntServe, a cost-efficient LLM serving system for heterogeneous spot GPU clusters. ShuntServe employs a roofline model-based analytical serving performance estimator and a dynamic programming-based model placement optimizer that jointly determines node configuration, parallelization strategy, and layer assignment to maximize throughput across heterogeneous GPUs. To enhance fault tolerance when using spot instances, ShuntServe combines output-preserving request migration with concurrent initialization via a shared tensor store, minimizing migration downtime by overlapping replacement node preparation with ongoing serving. Evaluation on Llama-3.1-70B and Qwen3-32B with a heterogeneous AWS cluster of L4, A10G, and L40S GPUs shows that ShuntServe achieves 1.42× and 1.35× higher throughput than state-of-the-art baselines and attains 31.9% and 31.2% cost efficiency improvements over on-demand instances for offline and online serving, respectively.},
   url={https://doi.org/10.1016/j.future.2026.108760},
   doi={10.1016/j.future.2026.108760},
+  rank={SCIE Q1},
   selected={2},
   keywords={international},
   bibtex_show={true}
@@ -29,6 +30,7 @@
   year={2026},
   booktitle={2026 IEEE 19th International Conference on Cloud Computing (CLOUD)},
   series={CLOUD 2026},
+  rank={Major Conference (KIISE)},
   html={https://ieeexplore.ieee.org/document/11662455},
   arxiv={2604.16457},
   abstract={Spot instances offer significant cost savings of up to 90% over on-demand prices, making them an attractive resource for large-scale computing workloads. However, understanding their availability dynamics is essential for building systems that tolerate interruptions, and observing this availability directly requires keeping instances running, which incurs costs that scale with the number of monitored instance types and their per-instance price. We propose Ding-Dong Ditch (DDD), a cost-efficient method that collects spot instance availability signals by leveraging the cloud provider's provisioning lifecycle. Since the outcome of a spot request is determined before the instance enters the running state, DDD submits requests and cancels them upon provisioning acceptance, collecting binary availability signals at near-zero instance cost. Submitting multiple concurrent requests per measurement point further yields a quantitative estimate of available capacity. We validate DDD through simultaneous collection of probing signals and actual running instance traces across 68 instance types and 15 regions on both AWS and Azure, totaling 336,033 spot requests. Analysis of 2,635 real-world interruption events reveals that co-interruptions within the same instance type and availability zone occur within three minutes in over 92% of cases, motivating a binary availability formulation. Based on this formulation, we derive three complementary features from DDD signals and demonstrate that their combination achieves an F1-macro score of up to 0.90 for current availability modeling and maintains 0.85 at a 60-minute prediction horizon. A trace-driven simulation using TPC-DS workloads further demonstrates the potential of DDD-based prediction to reduce lost computation compared to an unguided baseline.},
@@ -43,6 +45,7 @@
   year={2026},
   booktitle={Proceedings of the 26th IEEE/ACM International Symposium on Cluster, Cloud and Internet Computing},
   series={CCGrid '26},
+  rank={Major Conference (KIISE), Acceptance rate 25%},
   html={https://ieeexplore.ieee.org/document/11619021},
   abstract={While the Model Context Protocol (MCP) standardizes logical agent-tool interactions, current container-based execution models fail within the Edge-Cloud Continuum, where edge devices are particularly resource-constrained. Since persistent deployment is infeasible on the edge, the reliance on heavy containers for on-demand execution causes prohibitive cold-start latencies, disrupting real-time agentic workflows. To bridge this gap, we propose an orchestration framework that decouples tool semantics from execution infrastructure, informed by our thorough analysis of MCP ecosystem heterogeneity. Based on these insights, we introduce the Agent Tool Dispatcher, a middleware that exposes detailed execution metrics to facilitate precise workload placement across Device, Edge, and Cloud tiers. Complementing this, we present WasmMCP, a WebAssembly-based runtime achieving architecture independence and rapid cold starts, leveraging Wasm's sub-millisecond module instantiation to deliver end-to-end startup in tens of milliseconds to enable efficient deployment of MCP tools across constrained heterogeneous devices. Extensive evaluation using realistic agent scenarios demonstrates that WasmMCP achieves 10–21× faster cold starts compared to container-based baselines. Furthermore, our dispatcher achieves zero constraint violations while maintaining competitive end-to-end latency, ensuring seamless and scalable agent operations across edge-cloud continuum.},
   selected={1},
@@ -50,7 +53,6 @@
   bibtex_show={true}
 }
 
-% Magazine article (not peer-reviewed): own section, not counted in the publications total.
 @article{song2026agentinfra,
   title={AI Agent Infrastructure for HPC and Scientific Computing},
   author={Song, Moohyun and Lee†, Kyungyong},
@@ -59,7 +61,7 @@
   number={9},
   pages={8--14},
   year={2026},
-  keywords={magazine},
+  keywords={domestic},
   bibtex_show={true}
 }
 
@@ -144,6 +146,7 @@
   volume={18},
   number={6},
   pages={293--301},
+  rank={KCI},
   year={2023},
   html={https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003027702},
   keywords={domestic},

@@ -17,8 +17,8 @@ export interface BibEntry {
   fields: Record<string, string>
 }
 
-export type Scope = "international" | "domestic" | "preprint" | "magazine"
-export type Kind = "conference" | "journal" | "preprint" | "magazine"
+export type Scope = "international" | "domestic" | "preprint"
+export type Kind = "conference" | "journal" | "preprint"
 
 export interface Publication {
   key: string
@@ -31,6 +31,8 @@ export interface Publication {
   award?: string
   /** From the custom `category` bib field, comma-separated: "Full Paper", "Short Paper", "Oral", "Poster", ... */
   categories?: string[]
+  /** From the custom `rank` bib field, comma-separated: "SCIE Q1", "KCI", "Major Conference (KIISE)", ... */
+  ranks?: string[]
   /** Rank from the custom `selected` bib field; entries with one are duplicated into a "Selected" section (lower = first). */
   selected?: number
   /** Publisher link for the PAPER button: html > url > doi. */
@@ -51,8 +53,6 @@ export interface PubCounts {
   domesticConference: number
   /** Preprints; NOT included in `total` or `summary`. */
   preprints: number
-  /** Magazine articles; NOT included in `total` or `summary`. */
-  magazines: number
   total: number
   /** e.g. "5 international conferences, 1 domestic journal, 5 domestic conferences" */
   summary: string
@@ -203,12 +203,17 @@ function splitAuthors(field: string): string[] {
   return field.split(/\s+and\s+/).map((name) => name.trim())
 }
 
+/** Comma-separated custom field -> trimmed values; undefined when the field is absent. */
+function splitList(field: string | undefined): string[] | undefined {
+  return field?.split(",").map((value) => value.trim()).filter(Boolean)
+}
+
 /** Display venue for the Publications section: the conference name itself. */
 function displayVenue(entry: BibEntry, kind: Kind): string {
   const f = entry.fields
   if (kind === "preprint")
     return f.arxiv ? `arXiv preprint arXiv:${f.arxiv}` : cleanBraces(f.howpublished ?? "Preprint")
-  if (kind === "journal" || kind === "magazine") return cleanBraces(f.journal ?? "")
+  if (kind === "journal") return cleanBraces(f.journal ?? "")
   let base = cleanBraces(f.booktitle ?? "").replace(/^proceedings of (the )?/i, "")
   // Append the series abbreviation unless the booktitle already ends with one,
   // e.g. "... Cloud Computing (CLOUD)" must not become "... (CLOUD) (IEEE CLOUD 2026)".
@@ -224,7 +229,7 @@ function cvVenue(entry: BibEntry, kind: Kind): string {
   if (kind === "preprint") {
     return f.arxiv ? `arXiv preprint arXiv:${f.arxiv}` : cleanBraces(f.howpublished ?? "Preprint")
   }
-  if (kind === "journal" || kind === "magazine") {
+  if (kind === "journal") {
     venue = cleanBraces(f.journal ?? "")
     if (f.volume) venue += `, vol. ${f.volume}`
     if (f.number) venue += `, no. ${f.number}`
@@ -284,9 +289,6 @@ export function toPublications(entries: BibEntry[]): Publication[] {
     if (keywords.includes("preprint")) {
       kind = "preprint"
       scope = "preprint"
-    } else if (keywords.includes("magazine")) {
-      kind = "magazine"
-      scope = "magazine"
     } else {
       kind =
         entry.type === "article"
@@ -311,9 +313,8 @@ export function toPublications(entries: BibEntry[]): Publication[] {
       venue: displayVenue(entry, kind),
       note: f.note || undefined,
       award: f.award || undefined,
-      categories: f.category
-        ? f.category.split(",").map((c) => c.trim()).filter(Boolean)
-        : undefined,
+      categories: splitList(f.category),
+      ranks: splitList(f.rank),
       selected: f.selected ? Number(f.selected) : undefined,
       link: f.html ?? f.url ?? (f.doi ? `https://doi.org/${f.doi}` : undefined),
       arxivLink: f.arxiv ? `https://arxiv.org/abs/${f.arxiv}` : undefined,
@@ -341,8 +342,7 @@ export function countPublications(pubs: Publication[]): PubCounts {
     domesticJournal: buckets[2][0],
     domesticConference: buckets[3][0],
     preprints: count("preprint", "preprint"),
-    magazines: count("magazine", "magazine"),
-    // Preprints and magazine articles are visible on the page but not counted.
+    // Preprints are visible on the page but not counted as publications.
     total: buckets.reduce((sum, [n]) => sum + n, 0),
     summary: buckets
       .filter(([n]) => n > 0)
@@ -363,7 +363,6 @@ export function groupSections(pubs: Publication[]): PubSection[] {
     ["International Conference", "international", "conference"],
     ["Domestic Journal", "domestic", "journal"],
     ["Domestic Conference", "domestic", "conference"],
-    ["Magazine Article", "magazine", "magazine"],
   ]
   return order
     .map(([heading, scope, kind]) => ({
@@ -385,7 +384,7 @@ export function selectedPublications(pubs: Publication[]): Publication[] {
 
 /**
  * The auto-generated "Publications" section of the CV, one item per published
- * paper plus magazine articles, which are labeled as such (preprints stay out).
+ * paper (preprints stay out of the CV, like the counts).
  * `owner` is the site owner's display name ("Moohyun Song"); when given, its
  * abbreviated form is attached as `highlight` for emphasis in the author list.
  */
@@ -400,15 +399,12 @@ export function toCvSection(
     heading: "Publications",
     items: pubs.filter((pub) => pub.scope !== "preprint").map((pub) => {
       const entry = byKey.get(pub.key)!
-      const labels = [
-        ...(pub.categories ?? []),
-        ...(pub.kind === "magazine" ? ["Magazine Article"] : []),
-      ]
-      const suffix = labels.length ? ` (${labels.join(", ")})` : ""
+      const categories = pub.categories?.length ? ` (${pub.categories.join(", ")})` : ""
+      const ranks = pub.ranks?.length ? ` · ${pub.ranks.join(", ")}` : ""
       return {
         date: pub.year,
         title: pub.title,
-        sub: `${joinAuthors(splitAuthors(entry.fields.author ?? "").map(initialsAuthor))} · ${cvVenue(entry, pub.kind)}${suffix}`,
+        sub: `${joinAuthors(splitAuthors(entry.fields.author ?? "").map(initialsAuthor))} · ${cvVenue(entry, pub.kind)}${categories}${ranks}`,
         highlight,
       }
     }),

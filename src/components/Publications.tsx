@@ -82,6 +82,18 @@ export function PublicationItem({ pub }: { pub: Publication }) {
         {pub.note && (
           <span className="text-[11.5px] italic text-muted-foreground">{pub.note}</span>
         )}
+        {pub.ranks && (
+          <span className="flex flex-wrap gap-2">
+            {pub.ranks.map((rank) => (
+              <Badge
+                key={rank}
+                className="rounded bg-secondary px-2 py-0.5 text-[11px] font-semibold text-foreground"
+              >
+                {rank}
+              </Badge>
+            ))}
+          </span>
+        )}
         {pub.categories?.map((category) => (
           <Badge
             key={category}
