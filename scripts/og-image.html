@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Source of public/og.png (link preview image). To regenerate, from the repo root:
+     chrome --headless=new --window-size=1200,630 --hide-scrollbars --allow-file-access-from-files \
+       --screenshot=public/og.png scripts/og-image.html -->
+<meta charset="UTF-8" />
+<style>
+  @font-face {
+    font-family: "Public Sans";
+    font-weight: 600;
+    src: url("../node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2");
+  }
+  @font-face {
+    font-family: "Public Sans";
+    font-weight: 800;
+    src: url("../node_modules/@fontsource/public-sans/files/public-sans-latin-800-normal.woff2");
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1200px; height: 630px; padding: 0 96px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: #f7fafd; color: #16181d; border-left: 20px solid #1d5fd6;
+    font: 600 34px/1.5 "Public Sans", "Apple SD Gothic Neo", sans-serif;
+  }
+  h1 { font-size: 104px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
+  h1 span { font-size: 44px; font-weight: 600; letter-spacing: 0; color: #626d78; }
+  .role { margin-top: 28px; color: #1d5fd6; }
+  .topics { margin-top: 10px; color: #3d4046; }
+  .url { margin-top: 72px; font-size: 28px; color: #626d78; }
+</style>
+<h1>Moohyun Song <span>송무현</span></h1>
+<div class="role">Ph.D. Student · Artificial Intelligence · Hanyang University</div>
+<div class="topics">Distributed Systems · Cloud Computing · AI Platform</div>
+<div class="url">mhsong.cc</div>

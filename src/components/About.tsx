@@ -68,7 +68,7 @@ const inlineLinkClass = "font-semibold text-primary hover:underline"
 
 export function About() {
   return (
-    <section id="about" className="scroll-mt-[84px] border-b border-border pt-[72px] pb-16">
+    <section id="about" className="scroll-mt-[84px] border-b border-border pt-12 pb-14 sm:pt-[72px] sm:pb-16 print:border-0 print:pt-0 print:pb-8">
       <h1 className="mb-3 text-[36px] leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[52px]">
         Moohyun Song{" "}
         <span className="text-[21px] font-semibold tracking-normal text-muted-foreground">

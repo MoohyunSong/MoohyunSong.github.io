@@ -15,12 +15,10 @@ export interface BibEntry {
   key: string
   /** Field name (lowercased) -> value (outer braces stripped, whitespace collapsed). */
   fields: Record<string, string>
-  /** Exact source slice of the entry, for BibTeX display. */
-  raw: string
 }
 
-export type Scope = "international" | "domestic" | "preprint"
-export type Kind = "conference" | "journal" | "preprint"
+export type Scope = "international" | "domestic" | "preprint" | "magazine"
+export type Kind = "conference" | "journal" | "preprint" | "magazine"
 
 export interface Publication {
   key: string
@@ -41,6 +39,8 @@ export interface Publication {
   arxivLink?: string
   scope: Scope
   kind: Kind
+  abstract?: string
+  /** Citation-ready BibTeX for the copy button: no site-only fields, no author markers. */
   bibtex: string
 }
 
@@ -51,6 +51,8 @@ export interface PubCounts {
   domesticConference: number
   /** Preprints; NOT included in `total` or `summary`. */
   preprints: number
+  /** Magazine articles; NOT included in `total` or `summary`. */
+  magazines: number
   total: number
   /** e.g. "5 international conferences, 1 domestic journal, 5 domestic conferences" */
   summary: string
@@ -136,7 +138,7 @@ export function parseBibtex(src: string): BibEntry[] {
       }
       fields[name] = value.trim().replace(/\s+/g, " ")
     }
-    entries.push({ type, key, fields, raw: src.slice(at, j) })
+    entries.push({ type, key, fields })
     i = j
   }
   return entries
@@ -206,7 +208,7 @@ function displayVenue(entry: BibEntry, kind: Kind): string {
   const f = entry.fields
   if (kind === "preprint")
     return f.arxiv ? `arXiv preprint arXiv:${f.arxiv}` : cleanBraces(f.howpublished ?? "Preprint")
-  if (kind === "journal") return cleanBraces(f.journal ?? "")
+  if (kind === "journal" || kind === "magazine") return cleanBraces(f.journal ?? "")
   let base = cleanBraces(f.booktitle ?? "").replace(/^proceedings of (the )?/i, "")
   // Append the series abbreviation unless the booktitle already ends with one,
   // e.g. "... Cloud Computing (CLOUD)" must not become "... (CLOUD) (IEEE CLOUD 2026)".
@@ -222,7 +224,7 @@ function cvVenue(entry: BibEntry, kind: Kind): string {
   if (kind === "preprint") {
     return f.arxiv ? `arXiv preprint arXiv:${f.arxiv}` : cleanBraces(f.howpublished ?? "Preprint")
   }
-  if (kind === "journal") {
+  if (kind === "journal" || kind === "magazine") {
     venue = cleanBraces(f.journal ?? "")
     if (f.volume) venue += `, vol. ${f.volume}`
     if (f.number) venue += `, no. ${f.number}`
@@ -237,6 +239,41 @@ function cvVenue(entry: BibEntry, kind: Kind): string {
   return venue
 }
 
+/** Standard BibTeX fields kept in the copyable citation, in output order. */
+const CITATION_FIELDS = [
+  "title",
+  "author",
+  "booktitle",
+  "series",
+  "journal",
+  "volume",
+  "number",
+  "pages",
+  "articleno",
+  "numpages",
+  "year",
+  "publisher",
+  "isbn",
+  "doi",
+]
+
+/** Citation-ready BibTeX: drops the site-only fields and the `*`/`†` author markers. */
+function citationBibtex(entry: BibEntry, kind: Kind): string {
+  const f = entry.fields
+  const lines = CITATION_FIELDS.filter((name) => f[name]).map((name) => [
+    name,
+    name === "author" ? f.author.replace(AUTHOR_MARKERS, "") : f[name],
+  ])
+  if (kind === "preprint" && f.arxiv) {
+    lines.push(["eprint", f.arxiv], ["archivePrefix", "arXiv"])
+    lines.push(["url", `https://arxiv.org/abs/${f.arxiv}`])
+  } else if (!f.doi && (f.html ?? f.url)) {
+    lines.push(["url", f.html ?? f.url])
+  }
+  const body = lines.map(([name, value]) => `  ${name}={${value}}`).join(",\n")
+  return `@${entry.type}{${entry.key},\n${body}\n}`
+}
+
 export function toPublications(entries: BibEntry[]): Publication[] {
   const pubs: Publication[] = []
   for (const entry of entries) {
@@ -247,6 +284,9 @@ export function toPublications(entries: BibEntry[]): Publication[] {
     if (keywords.includes("preprint")) {
       kind = "preprint"
       scope = "preprint"
+    } else if (keywords.includes("magazine")) {
+      kind = "magazine"
+      scope = "magazine"
     } else {
       kind =
         entry.type === "article"
@@ -279,7 +319,8 @@ export function toPublications(entries: BibEntry[]): Publication[] {
       arxivLink: f.arxiv ? `https://arxiv.org/abs/${f.arxiv}` : undefined,
       scope,
       kind,
-      bibtex: entry.raw,
+      abstract: f.abstract || undefined,
+      bibtex: citationBibtex(entry, kind),
     })
   }
   return pubs.sort((a, b) => Number(b.year) - Number(a.year))
@@ -300,7 +341,8 @@ export function countPublications(pubs: Publication[]): PubCounts {
     domesticJournal: buckets[2][0],
     domesticConference: buckets[3][0],
     preprints: count("preprint", "preprint"),
-    // Preprints are visible on the page but not counted as publications.
+    magazines: count("magazine", "magazine"),
+    // Preprints and magazine articles are visible on the page but not counted.
     total: buckets.reduce((sum, [n]) => sum + n, 0),
     summary: buckets
       .filter(([n]) => n > 0)
@@ -321,6 +363,7 @@ export function groupSections(pubs: Publication[]): PubSection[] {
     ["International Conference", "international", "conference"],
     ["Domestic Journal", "domestic", "journal"],
     ["Domestic Conference", "domestic", "conference"],
+    ["Magazine Article", "magazine", "magazine"],
   ]
   return order
     .map(([heading, scope, kind]) => ({
@@ -342,7 +385,7 @@ export function selectedPublications(pubs: Publication[]): Publication[] {
 
 /**
  * The auto-generated "Publications" section of the CV, one item per published
- * paper (preprints stay out of the CV, like the counts).
+ * paper plus magazine articles, which are labeled as such (preprints stay out).
  * `owner` is the site owner's display name ("Moohyun Song"); when given, its
  * abbreviated form is attached as `highlight` for emphasis in the author list.
  */
@@ -357,11 +400,15 @@ export function toCvSection(
     heading: "Publications",
     items: pubs.filter((pub) => pub.scope !== "preprint").map((pub) => {
       const entry = byKey.get(pub.key)!
-      const categories = pub.categories?.length ? ` (${pub.categories.join(", ")})` : ""
+      const labels = [
+        ...(pub.categories ?? []),
+        ...(pub.kind === "magazine" ? ["Magazine Article"] : []),
+      ]
+      const suffix = labels.length ? ` (${labels.join(", ")})` : ""
       return {
         date: pub.year,
         title: pub.title,
-        sub: `${joinAuthors(splitAuthors(entry.fields.author ?? "").map(initialsAuthor))} · ${cvVenue(entry, pub.kind)}${categories}`,
+        sub: `${joinAuthors(splitAuthors(entry.fields.author ?? "").map(initialsAuthor))} · ${cvVenue(entry, pub.kind)}${suffix}`,
         highlight,
       }
     }),

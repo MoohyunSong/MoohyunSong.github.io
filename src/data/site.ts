@@ -30,30 +30,33 @@ export interface Project {
   desc: string
   links: ProjectLink[]
   /** Representative figure from the paper, served from public/projects/. */
-  image?: string
-  imageAlt?: string
+  image?: { src: string; alt: string; width: number; height: number }
 }
 
 // To add a figure to a project: save the image as public/projects/<name>.png and set
-// image: "/projects/<name>.png" (plus imageAlt) on the entry below.
+// `image` (path, alt text, pixel size of the file) on the entry below.
 export const PROJECTS: Project[] = [
   {
     title: "EdgeAgent",
-    venue: "CCGRID 2026",
+    venue: "CCGrid 2026",
     desc: "Orchestrating WASM-based MCP tool runtimes for AI agents across the edge-cloud continuum, placing lightweight tool execution close to where agents need it.",
     links: [
       { label: "PAPER", href: "https://ieeexplore.ieee.org/document/11619021" },
       { label: "CODE (EDGEAGENT)", href: "https://github.com/ddps-lab/edgeagent" },
       { label: "CODE (WASMMCP)", href: "https://github.com/ddps-lab/wasmmcp" },
     ],
-    image: "/projects/edgeagent.png",
-    imageAlt: "EdgeAgent system architecture",
+    image: {
+      src: "/projects/edgeagent.png",
+      alt: "EdgeAgent system architecture",
+      width: 1175,
+      height: 840,
+    },
   },
   {
     title: "Callisto",
     venue: "KCC 2025",
     award: "Best Paper Award",
-    desc: "Cost-efficient AI development platform using spot instances — reclaiming idle cloud capacity to provide affordable AI development environments. Best Paper Award at KCC 2025.",
+    desc: "Cost-efficient AI development platform using spot instances — reclaiming idle cloud capacity to provide affordable AI development environments.",
     links: [
       {
         label: "PAPER",
@@ -61,8 +64,12 @@ export const PROJECTS: Project[] = [
       },
       { label: "CODE", href: "https://github.com/ddps-lab/callisto" },
     ],
-    image: "/projects/callisto.png",
-    imageAlt: "Callisto system architecture",
+    image: {
+      src: "/projects/callisto.png",
+      alt: "Callisto system architecture",
+      width: 1274,
+      height: 690,
+    },
   },
 ]
 
@@ -80,6 +87,8 @@ export interface CvItem {
 export interface CvSection {
   heading: string
   items: CvItem[]
+  /** Hidden behind a button on screen; always expanded in print. */
+  collapsed?: boolean
 }
 
 export const CV_SECTIONS: CvSection[] = [
@@ -89,7 +98,7 @@ export const CV_SECTIONS: CvSection[] = [
       {
         date: "Mar. 2026 – present",
         title: "Hanyang University",
-        sub: "Ph.D. in Artificial Intelligence · Seoul, South Korea",
+        sub: "Integrated M.S./Ph.D. in Artificial Intelligence · Seoul, South Korea",
       },
       {
         date: "Mar. 2020 – Feb. 2026",
@@ -121,7 +130,27 @@ export const CV_SECTIONS: CvSection[] = [
       },
     ],
   },
-  makeCvPublicationsSection(ME),
+  { ...makeCvPublicationsSection(ME), collapsed: true },
+  {
+    heading: "Patents",
+    items: [
+      {
+        date: "Dec. 2026",
+        title: "Interactive Agent-Based Cloud Instance Recommendation Device and Method",
+        sub: "K. Lee and M. Song · Korean Patent No. 10-3063589 (Registered)",
+        highlight: "M. Song",
+        href: "https://patents.google.com/patent/KR103063589B1/ko",
+        note: "대화형 에이전트 기반의 클라우드 인스턴스 추천 장치 및 방법",
+      },
+      {
+        date: "Pending",
+        title:
+          "WebAssembly-Based Edge-Cloud Integrated Function Execution Runtime System and Method",
+        sub: "Korean Patent Application (Pending)",
+        note: "웹어셈블리 기반 엣지-클라우드 통합 함수 실행 런타임 시스템 및 방법",
+      },
+    ],
+  },
   {
     heading: "Honors & Awards",
     items: [

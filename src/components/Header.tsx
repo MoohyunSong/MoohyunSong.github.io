@@ -1,19 +1,29 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import { Moon, Sun } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { ME, NAV_ITEMS } from "@/data/site"
 
+/** The `dark` class on <html> is the single source of truth (set early in index.html). */
+function subscribeToTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  })
+  return () => observer.disconnect()
+}
+
 function ThemeToggle() {
-  const [dark, setDark] = useState(
-    () => document.documentElement.classList.contains("dark")
+  const dark = useSyncExternalStore(
+    subscribeToTheme,
+    () => document.documentElement.classList.contains("dark"),
+    () => false
   )
 
   const toggle = () => {
-    const next = !dark
-    document.documentElement.classList.toggle("dark", next)
-    localStorage.setItem("theme", next ? "dark" : "light")
-    setDark(next)
+    document.documentElement.classList.toggle("dark", !dark)
+    localStorage.setItem("theme", dark ? "light" : "dark")
   }
 
   return (
@@ -28,12 +38,30 @@ function ThemeToggle() {
   )
 }
 
-function scrollToSection(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+/** Nav target of the section currently in view, for highlighting its nav link. */
+function useActiveSection() {
+  const [active, setActive] = useState("")
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          const id = entry.target.id
+          setActive(id === "selected-publications" ? "publications" : id)
+        }
+      },
+      // A thin band near the top of the viewport: one section matches at a time.
+      { rootMargin: "-25% 0px -74% 0px" }
+    )
+    document.querySelectorAll("main > section[id]").forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+  return active
 }
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false)
+  const active = useActiveSection()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 320)
@@ -43,11 +71,11 @@ export function Header() {
   }, [])
 
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur-[10px]">
+    <header className="print:hidden sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur-[10px]">
       <div className="mx-auto flex h-16 max-w-[920px] items-center justify-between gap-4 px-5 sm:gap-6 sm:px-8">
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() => window.scrollTo({ top: 0 })}
           tabIndex={scrolled ? 0 : -1}
           className={cn(
             "min-w-0 cursor-pointer text-left text-[15px] leading-[1.15] font-extrabold tracking-[-0.02em] transition-[opacity,transform] duration-250 ease-out sm:text-[17px]",
@@ -61,14 +89,14 @@ export function Header() {
         <div className="flex shrink-0 items-center gap-2.5 sm:gap-[26px]">
           <nav className="flex items-center gap-2.5 sm:gap-[26px]">
             {NAV_ITEMS.map((item) => (
-              <button
+              <a
                 key={item.target}
-                type="button"
-                onClick={() => scrollToSection(item.target)}
-                className="cursor-pointer text-[13px] font-semibold whitespace-nowrap text-body transition-colors hover:text-primary sm:text-sm"
+                href={`#${item.target}`}
+                aria-current={active === item.target ? "location" : undefined}
+                className="text-[13px] font-semibold whitespace-nowrap text-body transition-colors hover:text-primary aria-[current]:text-primary sm:text-sm"
               >
                 {item.label}
-              </button>
+              </a>
             ))}
           </nav>
           <ThemeToggle />

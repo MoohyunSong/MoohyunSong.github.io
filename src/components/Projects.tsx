@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { X } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -6,32 +7,67 @@ import { PROJECTS, type Project } from "@/data/site"
 
 function FigurePlaceholder() {
   return (
-    <div className="flex h-[124px] w-full max-w-[200px] items-center justify-center rounded-[10px] border-[1.5px] border-dashed border-black/25 bg-[#eef3f8] text-[13px] text-[#67717b] dark:border-white/20 dark:bg-secondary dark:text-muted-foreground">
+    <div className="flex h-[200px] w-full items-center justify-center rounded-[10px] border-[1.5px] border-dashed border-black/25 bg-[#eef3f8] text-[13px] text-[#67717b] dark:border-white/20 dark:bg-secondary dark:text-muted-foreground">
       Figure
     </div>
   )
 }
 
-function Figure({ src, alt }: { src: string; alt: string }) {
+/** Figure thumbnail; click opens the full-size image in a dialog. */
+function Figure({ src, alt, width, height }: NonNullable<Project["image"]>) {
+  const dialog = useRef<HTMLDialogElement>(null)
   return (
-    <div className="flex h-[124px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-[10px] border border-border bg-white p-1.5">
-      <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => dialog.current?.showModal()}
+        aria-label={`Enlarge figure: ${alt}`}
+        className="flex w-full cursor-zoom-in items-center justify-center self-start rounded-[10px] border border-border bg-white p-2.5 transition-colors hover:border-primary-border"
+      >
+        <img
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          className="h-auto w-full"
+        />
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label={alt}
+        onClick={() => dialog.current?.close()}
+        className="m-auto max-h-[94vh] max-w-[96vw] cursor-zoom-out overflow-auto rounded-xl bg-white p-4 backdrop:bg-black/70"
+      >
+        <button
+          type="button"
+          aria-label="Close"
+          className="fixed top-4 right-4 flex size-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#16181d] shadow-md"
+        >
+          <X size={18} />
+        </button>
+        {/* Wider than a phone screen on purpose: the dialog scrolls so labels stay readable. */}
+        <img
+          src={src}
+          alt=""
+          width={width}
+          height={height}
+          loading="lazy"
+          className="h-auto w-[820px] max-w-none sm:w-[min(1100px,88vw)]"
+        />
+      </dialog>
+    </>
   )
 }
 
 function ProjectItem({ project }: { project: Project }) {
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-[200px_1fr] sm:gap-7">
-      {project.image ? (
-        <Figure src={project.image} alt={project.imageAlt ?? project.title} />
-      ) : (
-        <FigurePlaceholder />
-      )}
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-[340px_1fr] sm:gap-8">
+      {project.image ? <Figure {...project.image} /> : <FigurePlaceholder />}
       <div className="flex flex-col gap-2">
         <div className="text-[17px] font-bold tracking-[-0.01em]">{project.title}</div>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-          <span className="text-[13px] font-semibold text-primary">{project.venue}</span>
+          <span className="text-[13px] font-semibold text-body">{project.venue}</span>
           {project.award && (
             <Badge className="rounded bg-award-bg px-2 py-0.5 text-[11px] font-medium text-award">
               ★ {project.award}
@@ -61,7 +97,7 @@ export function Projects() {
   const visible = showAll ? PROJECTS : PROJECTS.slice(0, 4)
 
   return (
-    <section id="projects" className="scroll-mt-[84px] border-b border-border py-[72px]">
+    <section id="projects" className="scroll-mt-[84px] border-b border-border py-14 print:hidden">
       <h2 className="mb-10 text-[26px] font-bold tracking-[-0.015em]">Projects</h2>
       <div className="flex flex-col gap-10">
         {visible.map((project) => (

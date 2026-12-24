@@ -6,7 +6,7 @@ export function SelectedPublications() {
   return (
     <section
       id="selected-publications"
-      className="scroll-mt-[84px] border-b border-border py-[72px]"
+      className="scroll-mt-[84px] border-b border-border py-14 print:hidden"
     >
       <h2 className="mb-6 text-[26px] font-bold tracking-[-0.015em]">
         Selected Publications

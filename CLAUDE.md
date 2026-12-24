@@ -12,7 +12,7 @@ Node 22+ (CI uses 22).
 ```bash
 npm install        # first time only
 npm run dev        # dev server with HMR at http://localhost:5173
-npm run build      # tsc -b && vite build → dist/
+npm run build      # tsc, vite build, then prerender the page into dist/index.html
 npm run lint       # oxlint
 npm run preview    # serve the production build locally
 npm run check:pubs # sanity-check the papers.bib parsing pipeline
@@ -29,6 +29,8 @@ on save).
   `keywords={preprint}` + `arxiv={2606.18600}` for preprints (rendered in a "Preprint"
   section first, linked to arXiv, and NOT counted in the publications total nor listed
   in the CV publication list; move to `@inproceedings`/`@article` on acceptance).
+  `@article` + `keywords={magazine}` for magazine articles that are not peer-reviewed
+  (own last section, NOT counted in the total; listed in the CV with "(Magazine Article)").
 - Citation key convention: `{lastname}{year}{shortname}`, e.g. `song2026mcptool`.
 - `keywords={international}` or `keywords={domestic}` is REQUIRED — it decides the
   section (type × scope, e.g. `@inproceedings` + `international` → "International
@@ -49,7 +51,10 @@ on save).
   appended to the CV citation line, e.g. "(Poster)".
 - Link buttons: PAPER resolves `html` > `url` > `doi` (none → no PAPER button); an
   `arxiv` field adds an independent ARXIV button. An accepted paper with both a
-  publisher link and an arXiv id shows both buttons side by side.
+  publisher link and an arXiv id shows both buttons side by side. Give the arXiv id
+  without a version so the link opens the latest one.
+- `abstract={...}` adds an ABSTRACT toggle. The BIBTEX copy button is on every entry; it
+  copies standard fields only (`citationBibtex` in `bib.ts`), without author markers.
 - `note={To appear}` renders as an italic note next to the venue on the site; notes are
   NOT appended to CV citation lines.
 - Venue display: `booktitle` (minus any "Proceedings of the" prefix), plus ` ({series})`
@@ -66,16 +71,30 @@ the Publications section in `npm run dev`.
 - `src/data/bib.ts` — BibTeX parser + derivations (pure TS, no Vite/React imports so the
   check script can run it under plain Node).
 - `src/data/publications.ts` — glue: parses the bib once, exports `PUBLICATIONS`,
-  `PUB_SECTIONS`, `PUB_COUNTS`, `CV_PUBLICATIONS_SECTION`.
+  `PUB_SECTIONS`, `PUB_COUNTS`, `SELECTED_PUBLICATIONS`, `makeCvPublicationsSection`.
 - `src/data/site.ts` — everything else: `ME`, nav, contacts (email/ORCID/Scholar/
   GitHub/LinkedIn), projects, CV sections. The CV's Publications section is spliced in
   from `publications.ts` — never hand-edit publication data here.
 - `src/components/` — About (bio/hero; prose lives in JSX), Publications, Projects,
   Vitae, Header, Footer. `src/components/ui/` — vendored shadcn primitives.
-- `public/projects/` — optional project figures; set `image: "/projects/foo.png"` on a
+- `public/projects/` — optional project figures; set `image` (src, alt, width, height) on a
   `PROJECTS` entry in `site.ts` (entries without an image get a dashed placeholder).
+- `public/og.png` — link preview image, rendered from `scripts/og-image.html` (command
+  inside). Regenerate it when the role line or research topics change.
+- `public/{publications,cv,teaching}/index.html` — redirects from the old Jekyll URLs.
+- Patents (`site.ts`): list only published or registered ones, or ones whose content is
+  already public. Unpublished applications stay off the site.
+- CV section `collapsed: true` hides the items behind a button on screen. Printing the page
+  gives a CV (About + CV, all items expanded) via `print:` classes and `src/index.css`.
 - No profile photo and no CV PDF by design (the Vitae download button was removed; if a
   PDF is added later, put it in `public/cv/` and restore the button in `Vitae.tsx`).
+
+## Prerendering
+
+`npm run build` renders the app to HTML (`src/entry-server.tsx`, `scripts/prerender.mjs`)
+and the browser hydrates it. The first client render must therefore match the server: do
+not read `window`, `document`, `localStorage` or the current date during render. Use
+`useSyncExternalStore` with a server snapshot (see `Header.tsx`, `Footer.tsx`).
 
 ## Deploy
 

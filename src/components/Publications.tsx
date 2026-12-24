@@ -1,7 +1,10 @@
+import { Fragment, useEffect, useId, useState } from "react"
+
 import { Badge } from "@/components/ui/badge"
 import { PUB_COUNTS, PUB_SECTIONS, type Publication } from "@/data/publications"
 import { ME } from "@/data/site"
 import { withSupDaggers } from "@/lib/daggers"
+import { cn } from "@/lib/utils"
 
 function AuthorList({ authors }: { authors: string[] }) {
   return (
@@ -9,38 +12,73 @@ function AuthorList({ authors }: { authors: string[] }) {
       {authors.map((name, i) => {
         const isMe = name.replace(/[*†]/g, "") === ME
         return (
-          <span key={name} className={isMe ? "font-bold text-foreground" : undefined}>
-            {withSupDaggers(name)}
+          <Fragment key={name}>
+            <span className={isMe ? "font-bold text-foreground" : undefined}>
+              {withSupDaggers(name)}
+            </span>
             {i < authors.length - 1 ? ", " : ""}
-          </span>
+          </Fragment>
         )
       })}
     </div>
   )
 }
 
+const buttonClass =
+  "cursor-pointer rounded-md border px-2.5 py-[3px] text-[11px] font-semibold tracking-[0.04em] transition-colors"
+const linkButtonClass = cn(buttonClass, "border-primary-border text-primary hover:bg-accent")
+const quietButtonClass = cn(
+  buttonClass,
+  "border-border text-subtle hover:border-primary-border hover:text-primary"
+)
+
 function LinkButton({ href, label }: { href: string; label: string }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="rounded-md border border-primary-border px-2.5 py-[3px] text-[11px] font-semibold tracking-[0.04em] text-primary transition-colors hover:bg-accent"
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={linkButtonClass}>
       {label} ↗
     </a>
   )
 }
 
+function CopyBibtexButton({ bibtex }: { bibtex: string }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
+
+  useEffect(() => {
+    if (status === "idle") return
+    const timer = setTimeout(() => setStatus("idle"), 1800)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(bibtex)
+      setStatus("copied")
+    } catch {
+      setStatus("failed")
+    }
+  }
+
+  return (
+    <button type="button" onClick={copy} aria-label="Copy BibTeX" className={quietButtonClass}>
+      <span aria-live="polite">
+        {{ idle: "BIBTEX", copied: "COPIED ✓", failed: "COPY FAILED" }[status]}
+      </span>
+    </button>
+  )
+}
+
 export function PublicationItem({ pub }: { pub: Publication }) {
+  const [open, setOpen] = useState(false)
+  const abstractId = useId()
+
   return (
     <div className="flex flex-col gap-[5px] py-4">
       <div className="text-[16.5px] leading-[1.4] font-bold [text-wrap:pretty]">
         {pub.title}
       </div>
       <AuthorList authors={pub.authors} />
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-        <span className="text-[13.5px] font-semibold text-primary">{pub.venue}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span className="text-[13.5px] font-semibold text-body">{pub.venue}</span>
         {pub.note && (
           <span className="text-[11.5px] italic text-muted-foreground">{pub.note}</span>
         )}
@@ -57,16 +95,39 @@ export function PublicationItem({ pub }: { pub: Publication }) {
             ★ {pub.award}
           </Badge>
         )}
-        {pub.link && <LinkButton href={pub.link} label="PAPER" />}
-        {pub.arxivLink && <LinkButton href={pub.arxivLink} label="ARXIV" />}
+        <div className="flex flex-wrap items-center gap-2">
+          {pub.link && <LinkButton href={pub.link} label="PAPER" />}
+          {pub.arxivLink && <LinkButton href={pub.arxivLink} label="ARXIV" />}
+          {pub.abstract && (
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              aria-controls={abstractId}
+              className={quietButtonClass}
+            >
+              ABSTRACT {open ? "−" : "+"}
+            </button>
+          )}
+          <CopyBibtexButton bibtex={pub.bibtex} />
+        </div>
       </div>
+      {pub.abstract && (
+        <p
+          id={abstractId}
+          hidden={!open}
+          className="mt-2 border-l-2 border-primary-border pl-4 text-[13.5px] leading-[1.6] text-body"
+        >
+          {pub.abstract}
+        </p>
+      )}
     </div>
   )
 }
 
 export function Publications() {
   return (
-    <section id="publications" className="scroll-mt-[84px] border-b border-border py-[72px]">
+    <section id="publications" className="scroll-mt-[84px] border-b border-border py-14 print:hidden">
       <h2 className="mb-2 text-[26px] font-bold tracking-[-0.015em]">Publications</h2>
       <p className="mb-1 text-[13.5px] text-subtle">
         <strong className="font-semibold text-foreground">
@@ -89,7 +150,7 @@ export function Publications() {
                 key={yg.year}
                 className="grid grid-cols-1 gap-x-6 border-t border-border pt-2.5 pb-1.5 sm:grid-cols-[96px_1fr]"
               >
-                <div className="pt-3 text-[22px] font-extrabold tracking-[-0.02em]">
+                <div className="pt-4 text-[17px] leading-[1.4] font-bold text-subtle">
                   {yg.year}
                 </div>
                 <div className="flex flex-col">

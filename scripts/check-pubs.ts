@@ -32,10 +32,11 @@ for (const e of excluded) {
 
 assert.equal(entries.length, pubs.length, "every bib entry should become a publication")
 
-// Counts derived from the current file; preprints are visible but not counted.
-const published = pubs.filter((p) => p.scope !== "preprint")
+// Counts derived from the current file; preprints and magazine articles are
+// visible but not counted.
+const published = pubs.filter((p) => p.scope !== "preprint" && p.scope !== "magazine")
 assert.equal(counts.total, published.length)
-assert.equal(counts.preprints, pubs.length - published.length)
+assert.equal(counts.preprints + counts.magazines, pubs.length - published.length)
 assert.equal(
   counts.summary,
   [
@@ -71,6 +72,8 @@ assert.equal(byKey("song2025costnorm").authors.at(-1), "Jangho Kim†")
 const ddd = byKey("kim2026ddd")
 assert.equal(ddd.link, "https://ieeexplore.ieee.org/document/11662455")
 assert.equal(ddd.note, undefined)
+// Unversioned arXiv link, so the button always opens the latest version.
+assert.equal(ddd.arxivLink, "https://arxiv.org/abs/2604.16457")
 // Series must not double an existing "(CLOUD)" abbreviation in the venue.
 assert.ok(!ddd.venue.includes("(CLOUD) ("), `unexpected venue: ${ddd.venue}`)
 assert.equal(
@@ -174,10 +177,30 @@ assert.ok(
 )
 
 // Preprints appear on the site but stay out of the CV list.
-assert.equal(cv.items.length, counts.total)
+assert.equal(cv.items.length, counts.total + counts.magazines)
 assert.ok(!cv.items.some((item) => item.title === spotvista.title))
 
+// Magazine articles: own last section, labeled in the CV line.
+const magazine = byKey("song2026agentinfra")
+assert.equal(magazine.kind, "magazine")
+assert.equal(sections.at(-1)!.heading, "Magazine Article")
+assert.equal(
+  cvOf("song2026agentinfra").sub,
+  "M. Song and K. Lee · Communications of the Korean Institute of Information Scientists and Engineers (정보과학회지), vol. 44, no. 9, pp. 8–14 (Magazine Article)",
+)
+
+// Copyable BibTeX: re-parses to the same entry, without markers or site-only fields.
+for (const pub of pubs) {
+  const [parsed, ...rest] = parseBibtex(pub.bibtex)
+  assert.equal(rest.length, 0, pub.key)
+  assert.equal(parsed.key, pub.key)
+  assert.ok(!/[*†]/.test(pub.bibtex), `author marker left in BibTeX of ${pub.key}`)
+  for (const field of ["keywords", "selected", "category", "award", "bibtex_show", "abstract"]) {
+    assert.equal(parsed.fields[field], undefined, `${field} left in BibTeX of ${pub.key}`)
+  }
+}
+
 console.log(
-  `OK: ${counts.total} publications (${counts.summary}) + ${counts.preprints} preprint${counts.preprints === 1 ? "" : "s"}`,
+  `OK: ${counts.total} publications (${counts.summary}) + ${counts.preprints} preprint${counts.preprints === 1 ? "" : "s"} + ${counts.magazines} magazine article${counts.magazines === 1 ? "" : "s"}`,
 )
 console.log(`Sections: ${sections.map((s) => `${s.heading} [${s.years.flatMap((y) => y.items).length}]`).join(", ")}`)
