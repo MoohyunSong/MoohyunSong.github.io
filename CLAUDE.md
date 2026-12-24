@@ -65,6 +65,22 @@ on save).
 After adding an entry, run `npm run check:pubs` (parser sanity assertions) and eyeball
 the Publications section in `npm run dev`.
 
+## Updating the site
+
+Per event, edit data only: a paper goes in `papers.bib`, and a line goes at the top of
+`NEWS` in `site.ts` (the page shows the first `NEWS_LIMIT`). Awards, grants and patents go
+in `CV_SECTIONS`, plus a `NEWS` line when worth announcing.
+
+Periodic check (monthly, or when asked to "update the site"):
+
+1. Compare Google Scholar and ORCID (links in `CONTACTS`) with `papers.bib`: missing
+   papers, preprints that were accepted, new DOI or publisher links, new arXiv ids.
+2. Ask the owner about awards, grants, patents, talks, internships and teaching. LinkedIn
+   blocks automated access, so use the PDF export the owner provides.
+3. Check that `RESEARCH_TOPICS` still matches recent papers.
+4. Never add work under review or unpublished patents without the owner's approval.
+5. `npm run check:pubs`, `npm run build`, look at the page, then push (push = deploy).
+
 ## Content locations
 
 - `src/data/papers.bib` — every publication (single source of truth).

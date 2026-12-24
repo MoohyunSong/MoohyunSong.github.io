@@ -1,4 +1,4 @@
-import { CONTACTS } from "@/data/site"
+import { CONTACTS, NEWS, NEWS_LIMIT, RESEARCH_TOPICS } from "@/data/site"
 
 function MailIcon() {
   return (
@@ -66,6 +66,36 @@ const contactLinkClass =
 
 const inlineLinkClass = "font-semibold text-primary hover:underline"
 
+function News() {
+  return (
+    <div className="mt-10 print:hidden">
+      <h2 className="mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+        News
+      </h2>
+      <ul className="flex flex-col gap-2 text-sm text-body">
+        {NEWS.slice(0, NEWS_LIMIT).map((item) => (
+          <li key={item.date + item.text} className="grid grid-cols-[76px_1fr] gap-x-3">
+            <span className="text-[13px] font-medium text-muted-foreground">{item.date}</span>
+            {item.href ? (
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-primary"
+              >
+                {item.text}
+                {"\u00a0"}↗
+              </a>
+            ) : (
+              <span>{item.text}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function About() {
   return (
     <section id="about" className="scroll-mt-[84px] border-b border-border pt-12 pb-14 sm:pt-[72px] sm:pb-16 print:border-0 print:pt-0 print:pb-8">
@@ -113,8 +143,14 @@ export function About() {
           My research interests include{" "}
           <strong className="font-semibold text-foreground">Distributed Systems</strong>,{" "}
           <strong className="font-semibold text-foreground">Cloud Computing</strong>, and{" "}
-          <strong className="font-semibold text-foreground">AI Platform</strong>.
+          <strong className="font-semibold text-foreground">AI Platform</strong>, with a
+          focus on:
         </p>
+        <ul className="mt-2 list-disc space-y-0.5 pl-5 marker:text-muted-foreground">
+          {RESEARCH_TOPICS.map((topic) => (
+            <li key={topic}>{topic}</li>
+          ))}
+        </ul>
       </div>
       <div className="mt-9 flex flex-wrap gap-[22px]">
         <a href={`mailto:${CONTACTS.email}`} className={contactLinkClass}>
@@ -158,6 +194,7 @@ export function About() {
           LinkedIn
         </a>
       </div>
+      <News />
     </section>
   )
 }

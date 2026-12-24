@@ -17,6 +17,44 @@ export const CONTACTS = {
   linkedin: "https://www.linkedin.com/in/moohyun-song-68b39a185/",
 }
 
+/** Shown as a list under the research interests in About. */
+export const RESEARCH_TOPICS = [
+  "Tool execution for AI agents across the edge-cloud continuum",
+  "Cost-efficient LLM serving on heterogeneous spot GPU clusters",
+  "Availability and reliability of cloud spot instances",
+  "WebAssembly and serverless runtimes",
+]
+
+export interface NewsItem {
+  date: string
+  text: string
+  href?: string
+}
+
+/** Newest first. The page shows the first NEWS_LIMIT items, so old ones can stay here. */
+export const NEWS_LIMIT = 5
+export const NEWS: NewsItem[] = [
+  {
+    date: "Dec. 2026",
+    text: "Patent on agent-based cloud instance recommendation registered",
+    href: "https://patents.google.com/patent/KR103063589B1/ko",
+  },
+  {
+    date: "Sep. 2026",
+    text: "Awarded the NRF Master's Student Research Fellowship",
+  },
+  {
+    date: "Aug. 2026",
+    text: "ShuntServe accepted to Future Generation Computer Systems (FGCS)",
+    href: "https://doi.org/10.1016/j.future.2026.108760",
+  },
+  {
+    date: "May 2026",
+    text: "Presented EdgeAgent at CCGrid 2026 in Sydney",
+    href: "https://ieeexplore.ieee.org/document/11619021",
+  },
+]
+
 export interface ProjectLink {
   label: string
   href: string

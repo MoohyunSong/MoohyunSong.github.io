@@ -108,10 +108,10 @@
     --subtle: #5c5f66;
   }
   @page {
-    margin: 16mm;
+    margin: 14mm;
   }
   body {
-    zoom: 0.86;
+    zoom: 0.83;
   }
 }
 
