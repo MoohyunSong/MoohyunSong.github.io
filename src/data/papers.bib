@@ -1,3 +1,28 @@
+% Presented 2026-12 (3 pages). Add pages={...} and html={...} once it is on DBpia.
+@inproceedings{oh2026servingstrategy,
+  title={Workload-Aware Cost-Efficient LLM Serving Strategy Selection under Cold-Start Latency Constraints},
+  author={Oh, Wonjin and Song, Moohyun and Park, Woohyeok and Kim, Taeyoon and Lee†, Kyungyong},
+  booktitle={Proceedings of the Korea Software Congress (KSC)},
+  publisher={Korean Institute of Information Scientists and Engineers},
+  numpages={3},
+  year={2026},
+  category={Poster},
+  keywords={domestic},
+  bibtex_show={true}
+}
+
+@article{song2026agentinfra,
+  title={AI Agent Infrastructure for HPC and Scientific Computing},
+  author={Song, Moohyun and Lee†, Kyungyong},
+  journal={Communications of the Korean Institute of Information Scientists and Engineers (정보과학회지)},
+  volume={44},
+  number={9},
+  pages={8--14},
+  year={2026},
+  keywords={domestic},
+  bibtex_show={true}
+}
+
 % Accepted 2026-08-07.
 @article{jeong2026shuntserve,
   title={ShuntServe: Cost-Efficient LLM Serving on Heterogeneous Spot GPU Clusters},
@@ -50,18 +75,6 @@
   abstract={While the Model Context Protocol (MCP) standardizes logical agent-tool interactions, current container-based execution models fail within the Edge-Cloud Continuum, where edge devices are particularly resource-constrained. Since persistent deployment is infeasible on the edge, the reliance on heavy containers for on-demand execution causes prohibitive cold-start latencies, disrupting real-time agentic workflows. To bridge this gap, we propose an orchestration framework that decouples tool semantics from execution infrastructure, informed by our thorough analysis of MCP ecosystem heterogeneity. Based on these insights, we introduce the Agent Tool Dispatcher, a middleware that exposes detailed execution metrics to facilitate precise workload placement across Device, Edge, and Cloud tiers. Complementing this, we present WasmMCP, a WebAssembly-based runtime achieving architecture independence and rapid cold starts, leveraging Wasm's sub-millisecond module instantiation to deliver end-to-end startup in tens of milliseconds to enable efficient deployment of MCP tools across constrained heterogeneous devices. Extensive evaluation using realistic agent scenarios demonstrates that WasmMCP achieves 10–21× faster cold starts compared to container-based baselines. Furthermore, our dispatcher achieves zero constraint violations while maintaining competitive end-to-end latency, ensuring seamless and scalable agent operations across edge-cloud continuum.},
   selected={1},
   keywords={international},
-  bibtex_show={true}
-}
-
-@article{song2026agentinfra,
-  title={AI Agent Infrastructure for HPC and Scientific Computing},
-  author={Song, Moohyun and Lee†, Kyungyong},
-  journal={Communications of the Korean Institute of Information Scientists and Engineers (정보과학회지)},
-  volume={44},
-  number={9},
-  pages={8--14},
-  year={2026},
-  keywords={domestic},
   bibtex_show={true}
 }
 

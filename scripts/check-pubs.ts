@@ -105,6 +105,7 @@ assert.deepEqual(
 assert.equal(byKey("song2026edgeagent").categories, undefined)
 assert.deepEqual(byKey("cheon2025multinode").categories, ["Poster"])
 assert.deepEqual(byKey("hwang2023spot").categories, ["Poster"])
+assert.deepEqual(byKey("oh2026servingstrategy").categories, ["Poster"])
 
 // Selected: `selected={rank}` feeds the standalone Selected Publications
 // section in pure rank order; entries still appear in their regular sections.
@@ -175,6 +176,11 @@ assert.ok(cvOf("song2026edgeagent").sub.includes("J. G. Son"))
 assert.ok(cvOf("song2025callisto").sub.endsWith("KCC '25, pp. 617–619"))
 assert.ok(cvOf("song2025costnorm").sub.includes("Annual Conference of KIPS"))
 assert.ok(cvOf("hwang2023spot").sub.endsWith("(Poster)"))
+// No pages yet: the CV line goes straight from the venue to the category.
+assert.equal(
+  cvOf("oh2026servingstrategy").sub,
+  "W. Oh, M. Song, W. Park, T. Kim, and K. Lee · KSC '26 (Poster)",
+)
 
 // Preprints appear on the site but stay out of the CV list.
 assert.equal(cv.items.length, counts.total)
